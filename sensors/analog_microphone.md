@@ -18,7 +18,7 @@ Use the microphone with an external analog amplification stage before acquisitio
 
 Logical wiring diagram — amplifier conditioning components omitted.
 
-![Description of image](sensors/schemes/TDK_analog_microphone.svg)
+![Description of image](schemes/TDK_analog_microphone.svg)
 
 ### **3. Wiring table**
 
