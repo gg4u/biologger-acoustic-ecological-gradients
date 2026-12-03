@@ -48,4 +48,4 @@ Expected output:
 ['0x19', '0x1e']
 ```
 
-**For your future sensors, I will use GP4 and GP5 as the shared I²C bus wherever possible**, so multiple sensors can be connected simultaneously, provided their I²C addresses do not conflict.
+**Recommendation: use GP4 and GP5 as the shared I²C bus wherever possible**, so multiple sensors can be connected simultaneously, provided their I²C addresses do not conflict.
