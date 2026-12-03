@@ -2,7 +2,7 @@
 
 It connects to the Raspberry Pi Pico via **I²C**, requiring only four wires.
 
-![Description of image](../images/sensors/schemes/Adafruit_6DoF.svg)
+![Description of image](schemes/Adafruit_6DoF.svg)
 
 
 
