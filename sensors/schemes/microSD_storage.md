@@ -43,17 +43,20 @@ The breakout has onboard pull-ups. DET is optional and is high when a card is in
 
 ![Peripheral allocation](schemes/microSD_storage/peripherals.svg)
 
-| Existing interface | GPIO allocation from previous guides |
+| Interface | GPIO allocation |
 |---|---|
 | GNSS UART0 and PPS | GP0, GP1, GP2; optional GP3 |
 | Auxiliary I2C0 | GP4, GP5 |
 | BNO085 I2C1 fallback | GP6, GP7 |
-| Digital microphone PDM (proposed) | GP10, GP11 |
-| BNO085 INT/RST | GP14, GP15 |
+| BNO085 INT/RST | GP8, GP9 |
+| Digital microphone PDM | GP10, GP11 |
+| Optional LoRa SPI1 | GP12–GP15 |
 | microSD SPI0 | GP16–GP19 |
+| LoRa RST/DIO0 | GP20, GP21 |
 | Alternative analog microphone ADC0 | GP26 |
 
-The SD allocation matches the GPS guide. Verify the proposed PDM allocation against the final digital microphone guide; only one microphone acquisition path is assumed.
+Note: SPI0 is dedicated to microSD storage, while SPI1 is reserved for optional LoRa communication. 
+Verify the proposed PDM allocation against the final digital microphone guide; only one microphone acquisition path is assumed.
 
 ## 4. Interface specifications
 
