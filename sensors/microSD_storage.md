@@ -285,7 +285,7 @@ Actual CSV lengths and enabled reports determine the budget. This example adds a
 
 ![Storage organization](schemes/microSD_storage/storage_architecture.svg)
 
-Suggested layout (not implemented here):
+Suggested layout:
 
 ```text
 /deployment_001/
