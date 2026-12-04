@@ -23,7 +23,7 @@ The breakout has an onboard regulator and input level shifting. This guide uses 
 
 ## 2. Wiring diagram
 
-![LoRa wiring](schemes/LoRa_radio/wiring.svg)
+![LoRa wiring](schemes/LoRA_radio/wiring.svg)
 
 Green: supply. Gray: ground. Blue: SPI. Purple: control/interrupt. Orange: antenna. Logical connections, not physical header order.
 
@@ -47,7 +47,7 @@ CS is controlled by software, not the hardware CS peripheral. G0 is reserved for
 
 ### 3.1. Peripheral allocation
 
-![Separate SPI controllers](schemes/LoRa_radio/separate_spi.svg)
+![Separate SPI controllers](schemes/LoRA_radio/separate_spi.svg)
 
 | Interface | GPIO allocation |
 |---|---|
@@ -93,7 +93,7 @@ Disconnect power. Fit the antenna before any radio test. Connect VIN and GND, th
 
 ### 5.1. Antenna
 
-![Antenna connection](schemes/LoRa_radio/antenna.svg)
+![Antenna connection](schemes/LoRA_radio/antenna.svg)
 
 For an initial 868 MHz test, Adafruit recommends an approximately 8.2 cm wire soldered to ANT; for 915 MHz its guide specifies approximately 7.8 cm. Use one antenna connection only. A compatible matched antenna via the appropriate fitted connector is an alternative, not an additional requirement. A wire antenna depends on the board ground and surrounding materials; do not coil it around the battery or enclose it against metal. Never transmit without an antenna. Secure and insulate the wire in the final enclosure; confirm animal-safe mounting separately. These lengths are starting points, not measured tuning results.
 
@@ -159,7 +159,7 @@ Repeated 0x00 or 0xff suggests checking supply, CS, MISO, reset and SPI configur
 
 ## 8. Optional point-to-point packet test
 
-![Packet test](schemes/LoRa_radio/signal_test.svg)
+![Packet test](schemes/LoRA_radio/signal_test.svg)
 
 Use two compatible radios with matching modulation settings and antennas. Start a few metres apart with the receiver running first. The same setup code runs on both Picos. This is a finite bench test, not integrated recording firmware. It intentionally uses polling and a blocking TX wait; never run it in the acquisition loop. No third-party driver is required. The settings below assume the RFM95W PA_BOOST path and authorized 868.1 MHz operation.
 
