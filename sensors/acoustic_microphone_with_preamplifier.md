@@ -20,7 +20,7 @@ Additional quantities of the same component types permit alternative settings: a
 
 ## 2. Wiring diagram
 
-![Logical microphone, preamplifier and Pico 2 W connections.](schemes/preamp/preamp/preamp_wiring.svg)
+![Logical microphone, preamplifier and Pico 2 W connections.](schemes/preamp/preamp_wiring.svg)
 
 Green: 3.3 V supply. Dark gray: ground. Blue: analog signal. Purple: midpoint reference in the circuit diagrams.
 
@@ -66,7 +66,7 @@ Manufacturer references: [TDK ICS-40300](https://www.invensense.tdk.com/en-us/pr
 
 Place the DIP-8 package across the central breadboard separation with the notch upwards.
 
-![Top view — position the orientation notch upwards.](schemes/preamp/preamp/preamp_chip.svg)
+![Top view — position the orientation notch upwards.](schemes/preamp/preamp_chip.svg)
 
 | Pin | Function | Circuit allocation |
 |---:|---|---|
@@ -85,7 +85,7 @@ Disconnect power during assembly. Connect Pico pin 36 to the positive rail and p
 
 ### 5.3. Step 2 – Build the 1.65 V midpoint reference
 
-![Midpoint divider and amplifier B voltage follower.](schemes/preamp/preamp/preamp_midpoint.svg)
+![Midpoint divider and amplifier B voltage follower.](schemes/preamp/preamp_midpoint.svg)
 
 | Component | First connection | Second connection |
 |---|---|---|
@@ -107,7 +107,7 @@ Connect C1 between the microphone analog output and pin 3. Connect Rb between pi
 
 | Standard low-frequency coupling | Extended low-frequency coupling |
 |---|---|
-| ![10 kΩ input coupling.](schemes/preamp/preamp/preamp_input_10k.svg) | ![100 kΩ input coupling.](schemes/preamp/preamp/preamp_input_100k.svg) |
+| ![10 kΩ input coupling.](schemes/preamp/preamp_input_10k.svg) | ![100 kΩ input coupling.](schemes/preamp/preamp_input_100k.svg) |
 | Rb = 10 kΩ | Rb = 100 kΩ |
 | C1 = 10 µF | C1 = 10 µF |
 | Cutoff = 1.59 Hz | Cutoff = 0.159 Hz |
@@ -121,7 +121,7 @@ The 100 kΩ option preserves the microphone's low-frequency response with neglig
 
 | Series | Single | Parallel |
 |---|---|---|
-| ![Two capacitors in series.](schemes/preamp/preamp/preamp_cap_series.svg) | ![Single capacitor.](schemes/preamp/preamp/preamp_cap_single.svg) | ![Two capacitors in parallel.](schemes/preamp/preamp/preamp_cap_parallel.svg) |
+| ![Two capacitors in series.](schemes/preamp/preamp_cap_series.svg) | ![Single capacitor.](schemes/preamp/preamp_cap_single.svg) | ![Two capacitors in parallel.](schemes/preamp/preamp_cap_parallel.svg) |
 | 5 µF | 10 µF | 20 µF |
 | 10 kΩ: 3.18 Hz | 10 kΩ: 1.59 Hz | 10 kΩ: 0.796 Hz |
 | 100 kΩ: 0.318 Hz | 100 kΩ: 0.159 Hz | 100 kΩ: 0.0796 Hz |
@@ -138,7 +138,7 @@ Connect Rf between pins 1 and 2. Connect Rg between pin 2 and VREF (pin 7). Conn
 
 | Standard gain | High gain |
 |---|---|
-| ![11× gain feedback network.](schemes/preamp/preamp/preamp_gain_11x.svg) | ![101× gain feedback network.](schemes/preamp/preamp/preamp_gain_101x.svg) |
+| ![11× gain feedback network.](schemes/preamp/preamp_gain_11x.svg) | ![101× gain feedback network.](schemes/preamp/preamp_gain_101x.svg) |
 | Rf = 10 kΩ | Rf = 100 kΩ |
 | Rg = 1 kΩ | Rg = 1 kΩ |
 | Gain = 11× | Gain = 101× |
@@ -159,11 +159,11 @@ Both gain settings support the target frequency range in the nominal small-signa
 | 100 kΩ | Two 1 kΩ in series | 51× | +34.2 dB |
 | 100 kΩ | 1 kΩ | 101× | +40.1 dB |
 
-![Intermediate 51× gain feedback network.](schemes/preamp/preamp/preamp_gain_51x.svg)
+![Intermediate 51× gain feedback network.](schemes/preamp/preamp_gain_51x.svg)
 
 ### 5.7. Static design settings comparison
 
-![Normalized frequency response for alternative coupling and gain settings.](schemes/preamp/preamp/preamp_frequency_response.svg)
+![Normalized frequency response for alternative coupling and gain settings.](schemes/preamp/preamp_frequency_response.svg)
 
 The curves show the theoretical electrical response, normalized to the nominal passband gain, excluding microphone, enclosure and ADC characteristics. They replace the interactive design selector in the chat version.
 
@@ -197,7 +197,7 @@ Only one gain setting operates at a time. Disconnect power before changing compo
 
 ### 5.9. Complete preamplifier architecture
 
-![Complete preamplifier circuit blocks and shared connection labels.](schemes/preamp/preamp/preamp_complete.svg)
+![Complete preamplifier circuit blocks and shared connection labels.](schemes/preamp/preamp_complete.svg)
 
 All VREF labels refer to the same node, pin 7. The input coupling output and amplifier A non-inverting input are the same node, pin 3.
 
@@ -285,7 +285,7 @@ Record the actual midpoint and available output swing for each gain setting.
 
 ### 8.3. Oscilloscope connection
 
-![Function generator and oscilloscope electrical calibration connections.](schemes/preamp/preamp/preamp_calibration.svg)
+![Function generator and oscilloscope electrical calibration connections.](schemes/preamp/preamp_calibration.svg)
 
 Disconnect microphone OUT during electrical calibration. Inject the function generator signal before C1. Connect the instrument ground clips to AGND only, not VREF. Use DC coupling on both channels. CH1 measures input; CH2 measures output. Verify the actual generator amplitude at the circuit rather than relying on its termination-dependent display.
 
