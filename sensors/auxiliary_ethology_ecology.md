@@ -18,7 +18,7 @@ The optional sensors can also be used alongside the primary sensors for comparis
 
 ## 2. Wiring diagram
 
-![Shared I2C bus](schemes/auxiliary_ethology_ecology_shared.svg)
+![Shared I2C bus](schemes/auxiliary_ethology_ecology/auxiliary_ethology_ecology_shared.svg)
 
 Green: 3.3 V supply. Dark gray: digital ground. Blue: SDA. Orange: SCL. Purple: interrupt and reset. The diagrams are logical connections, not physical board layouts.
 
@@ -65,19 +65,19 @@ Disconnect power before wiring. Connect one sensor at a time using Section 3, th
 
 ### 5.2. BME280 – environmental conditions
 
-![BME280 wiring](schemes/auxiliary_ethology_ecology_BME280.svg)
+![BME280 wiring](schemes/auxiliary_ethology_ecology/auxiliary_ethology_ecology_BME280.svg)
 
 Connect VIN, GND, SDI and SCK. Leave CS and SDO at their default I2C settings. The default address is 0x77; the address jumper can select 0x76. Mount the board with exposure to ambient air, away from battery and processor heating, and protect the sensing opening from liquid water without sealing it from the atmosphere.
 
 ### 5.3. SHT40 – optional temperature and humidity
 
-![SHT40 wiring](schemes/auxiliary_ethology_ecology_SHT40.svg)
+![SHT40 wiring](schemes/auxiliary_ethology_ecology/auxiliary_ethology_ecology_SHT40.svg)
 
 Connect VIN, GND, SDA and SCL. Use the normal unheated measurement mode for ecological monitoring. The heater changes local temperature and humidity; if used to recover from condensation, flag affected measurements and allow recovery before logging.
 
 ### 5.4. BNO085 – movement and orientation
 
-![BNO085 wiring](schemes/auxiliary_ethology_ecology_BNO085.svg)
+![BNO085 wiring](schemes/auxiliary_ethology_ecology/auxiliary_ethology_ecology_BNO085.svg)
 
 Connect the four I2C/power wires and INT and RST as shown. Leave PS0 and PS1 at their default I2C selection (both low). Leave DI at its default address selection. Mount rigidly and record the board's axes relative to the logger and animal attachment orientation.
 
@@ -85,13 +85,13 @@ The BNO085 uses non-standard I2C clock stretching. An address scan alone does no
 
 ### 5.5. LSM303AGR – optional motion sensor
 
-![LSM303AGR wiring](schemes/auxiliary_ethology_ecology_LSM303AGR.svg)
+![LSM303AGR wiring](schemes/auxiliary_ethology_ecology/auxiliary_ethology_ecology_LSM303AGR.svg)
 
 Connect VIN, GND, SDA and SCL. Leave CSA and CSM at their default I2C settings; leave interrupt outputs unconnected for polling. Both internal I2C addresses should appear. Use the accelerometer for motion and the magnetometer for magnetic heading estimates; without a gyroscope, dynamic orientation estimates are more limited.
 
 ### 5.6. Alternative bus allocation
 
-![Separate motion and environmental I2C buses](schemes/auxiliary_ethology_ecology_split.svg)
+![Separate motion and environmental I2C buses](schemes/auxiliary_ethology_ecology/auxiliary_ethology_ecology_split.svg)
 
 If the BNO085 disrupts shared communication, move only its SDA and SCL wires to GP6 (physical pin 9) and GP7 (physical pin 10), respectively, and use I2C1. Keep power, ground, INT and RST unchanged. The other sensors remain on I2C0. This isolates bus transactions, but does not itself resolve a BNO085 protocol incompatibility. If errors persist, evaluate the manufacturer's SPI interface with a suitable driver and a separate verified pin allocation, or use the LSM303AGR for the measurements it supports.
 
@@ -268,7 +268,7 @@ Use a constant offset only if repeat tests show a stable bias. Otherwise retain 
 
 Use the acceleration report including gravity. Rest the mounted logger in six orientations, aligning each sensor axis successively with and against gravity. Record 10–30 s per position, allowing settling first.
 
-![Six-position accelerometer test](schemes/auxiliary_ethology_ecology_accel_calibration.svg)
+![Six-position accelerometer test](schemes/auxiliary_ethology_ecology/auxiliary_ethology_ecology_accel_calibration.svg)
 
 | Position | Expected X (m/s²) | Expected Y (m/s²) | Expected Z (m/s²) | Measured mean |
 |---|---:|---:|---:|---|
@@ -301,7 +301,7 @@ For a functional scale check, rotate the logger through a known 90° angle about
 
 Calibrate with the sensor mounted in the final logger, away from external metal and magnetic fields. Rotate slowly through many orientations in three dimensions. Repeat while audio acquisition, storage and wireless activity are running to identify magnetic disturbances.
 
-![Magnetometer calibration concept](schemes/auxiliary_ethology_ecology_mag_calibration.svg)
+![Magnetometer calibration concept](schemes/auxiliary_ethology_ecology/auxiliary_ethology_ecology_mag_calibration.svg)
 
 For the BNO085, allow its onboard calibration to converge; monitor report accuracy status and use the driver's calibration save procedure where supported. Verify after power cycling. For the LSM303AGR, record magnetic vectors and estimate hard-iron offsets; a simple per-axis correction is:
 
