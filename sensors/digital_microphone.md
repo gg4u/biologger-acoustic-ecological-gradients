@@ -30,7 +30,7 @@ Use one microphone and the supplied adapter board for the single-channel acousti
 
 ### **2. Wiring diagram**
 
-![Description of image](sensors/schemes/Infineon_MEMS_microphone.svg)
+![Description of image](schemes/Infineon_MEMS_microphone.svg)
 
 Logical wiring diagram — not physical pin positions.
 
@@ -69,9 +69,6 @@ For the six-position flex connector, identify the following contacts:
 
 Verify connector orientation and adapter-board markings before applying power. Do not confuse the flex connector numbering with the microphone chip or adapter header numbering.&#x20;
 
-[image](https://www.google.com/s2/favicons?domain=https://community.infineon.com\&sz=32)
-
-Infineon Developer Community+2
 
 
 
