@@ -101,7 +101,7 @@ Run tests independently from the REPL before integrating acquisition. External d
 
 ### 6.1. I2C address scan
 
-```python
+```
 from machine import I2C, Pin
 
 bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100_000)
@@ -114,7 +114,7 @@ For the BNO085-only test, use 400_000 Hz. For the split bus, use `I2C(1, sda=Pin
 
 Install `bme280_float.py` from [robert-hh/BME280](https://github.com/robert-hh/BME280). This driver returns compensated temperature (°C), pressure (Pa) and humidity (%RH).
 
-```python
+```
 from machine import I2C, Pin
 from time import sleep_ms
 from bme280_float import BME280
@@ -134,7 +134,7 @@ If the address jumper selects 0x76, change both address references.
 
 The following direct I2C test uses the high-precision, heater-off command and validates both CRC bytes.
 
-```python
+```
 from machine import I2C, Pin
 from time import sleep_ms
 
@@ -196,7 +196,7 @@ Allow the reports to initialize. Acceleration includes gravity (m/s²); gyro is 
 
 Direct register test: accelerometer 50 Hz, ±2 g, high-resolution mode; magnetometer 10 Hz, continuous mode. Block data update is enabled on both devices.
 
-```python
+```
 from machine import I2C, Pin
 from time import sleep_ms
 from struct import unpack
