@@ -70,7 +70,8 @@ while True:
     voltage_pp = amplitude * 3.3 / 65535
 
     print("Peak-to-peak:", voltage_pp, "V")
-    time.sleep_ms(200)```
+    time.sleep_ms(200)
+```
 
 ### **6. Expected output**
 
