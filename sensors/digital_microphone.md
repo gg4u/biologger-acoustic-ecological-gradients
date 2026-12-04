@@ -50,8 +50,8 @@ Disconnect the power supply before connecting the microphone.
 | ----------------- | ------------- | ------------ |
 | VDD               | 3V3(OUT)      | 36           |
 | GND               | GND           | 38           |
-| CLK               | GP10         | 4            |
-| DATA              | GP11           | 5            |
+| CLK               | GP10         | 14            |
+| DATA              | GP11           | 15            |
 | L/R SELECT        | GND           | 38           |
 
 Insert the flexible PCB into the supplied adapter board. Configure the L/R selection to GND for single-channel acquisition.
