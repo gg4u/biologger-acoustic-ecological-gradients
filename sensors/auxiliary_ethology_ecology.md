@@ -30,8 +30,8 @@ Green: 3.3 V supply. Dark gray: digital ground. Blue: SDA. Orange: SCL. Purple: 
 | GND (all boards) | GND | 8 |
 | SDA (BME280: SDI) | GP4 / I2C0 SDA | 6 |
 | SCL (BME280: SCK) | GP5 / I2C0 SCL | 7 |
-| BNO085 INT | GP14 | 19 |
-| BNO085 RST | GP15 | 20 |
+| BNO085 INT | GP8 | 11 |
+| BNO085 RST | GP9 | 12 |
 
 These are proposed GPIO assignments; verify against the complete logger pin allocation before assembly. GP26 / ADC0 (pin 31) remains reserved for the microphone. Keep sensor return currents away from the microphone AGND connection. Do not connect breakout VIN to VBUS or VSYS in this configuration, or connect 3Vo outputs together.
 
@@ -173,8 +173,8 @@ from time import ticks_ms, ticks_diff
 
 bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=400_000)
 bno = BNO08X_I2C(bus, address=0x4a,
-                 int_pin=Pin(14, Pin.IN, Pin.PULL_UP),
-                 reset_pin=Pin(15, Pin.OUT))
+                 int_pin=Pin(8, Pin.IN, Pin.PULL_UP),
+                 reset_pin=Pin(9, Pin.OUT))
 bno.acceleration.enable(20)
 bno.gyro.enable(20)
 bno.magnetic.enable(10)
