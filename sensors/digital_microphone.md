@@ -50,8 +50,8 @@ Disconnect the power supply before connecting the microphone.
 | ----------------- | ------------- | ------------ |
 | VDD               | 3V3(OUT)      | 36           |
 | GND               | GND           | 38           |
-| CLK               | GP2           | 4            |
-| DATA              | GP3           | 5            |
+| CLK               | GP10         | 4            |
+| DATA              | GP11           | 5            |
 | L/R SELECT        | GND           | 38           |
 
 Insert the flexible PCB into the supplied adapter board. Configure the L/R selection to GND for single-channel acquisition.
@@ -147,8 +147,8 @@ from machine import Pin
 import rp2
 import time
 
-PDM_CLK = 2
-PDM_DATA = 3
+PDM_CLK = 10 #2
+PDM_DATA = 11 #3
 PDM_FREQ = 1_536_000
 
 @rp2.asm_pio(
