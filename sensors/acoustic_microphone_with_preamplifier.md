@@ -1,318 +1,465 @@
-# **TDK ICS-40300 – Analog MEMS microphone with TLV2462IP preamplifier**
+# Analog microphone preamplifier – ICS-40300 and TLV2462IP
 
-### **1. Component description**
+The goal of this guide is to build a biologger for elephant communication recording, targeting acoustic frequency range 6 Hz–20 kHz to cover the whole spectra of acoustic communication. 
+The device uses Raspberry Pi Pico 2 W as microcontroller, an acoustic microphone with high-sensitivity in the desired range, and a pre-amplifier circuit allowing for acoustic calibration.
 
-| Parameter          | Description                                |
-| ------------------ | ------------------------------------------ |
-| Mouser part number | 410-EV_ICS-40300-FX                        |
-| Integrated sensor  | Analog MEMS microphone                     |
-| Measured quantity  | Acoustic pressure                          |
-| Frequency range    | 6 Hz–20 kHz                                |
-| Application        | Elephant acoustic communication monitoring |
-| Interface          | Analog (ADC)                               |
-| Microcontroller    | Raspberry Pi Pico 2 W                      |
-| Preamplifier       | TLV2462IP                                  |
+## 1. Component description
 
-Use the TLV2462IP preamplifier to amplify the microphone signal and establish a 1.65 V DC midpoint for ADC acquisition. Preserve the infrasonic frequency range to record elephant rumbles.
+The TLV2462IP preamplifier amplifies the ICS-40300 analog MEMS microphone signal before acquisition by the Pico 2 W ADC. Amplifier A provides broadband amplification; amplifier B buffers the 1.65 V midpoint reference. The input coupling cutoff and voltage gain are independently configurable. Low-frequency preservation does not require high gain.
 
-### **2. Wiring diagram**
+| Reference | Component | Baseline quantity | Purpose |
+|---|---|---:|---|
+| 410-EV_ICS-40300-FX | Microphone evaluation board | 1 | Acoustic acquisition |
+| 595-TLV2462IP | Dual op amp, DIP-8 | 1 | Amplification and midpoint buffering |
+| 810-FG28X5R1E106KRT6 | 10 µF, 25 V ceramic capacitor | 3 | Input coupling, midpoint and supply stabilization |
+| 603-MFR-25FBF52-10K | 10 kΩ, 1% metal-film resistor | 3 | Two divider resistors and one feedback resistor |
+| 603-MFR-25FBF52-1K | 1 kΩ, 1% metal-film resistor | 1 | Gain resistor |
+| 603-MFR-25FBF52-100K | 100 kΩ, 1% metal-film resistor | 1 | Input bias resistor |
 
-Logical wiring diagram.
+Additional quantities of the same component types permit alternative settings: a second 100 kΩ resistor for high gain while retaining the extended input coupling, a second 1 kΩ resistor for intermediate gain, and spare 10 kΩ resistors or 10 µF capacitors for alternative coupling arrangements.
 
-![Logical wiring diagram.](sensors/schemes/TDK_analog_microphone_preamplified.svg)
+## 2. Wiring diagram
 
+![Logical microphone, preamplifier and Pico 2 W connections.](sensors/schemes/preamp_wiring.svg)
 
-### **3. Wiring table**
+Green: 3.3 V supply. Dark gray: ground. Blue: analog signal. Purple: midpoint reference in the circuit diagrams.
 
-| Component signal            | Pico 2 W connection | Physical pin |
-| --------------------------- | ------------------- | ------------ |
-| Microphone VDD              | 3V3(OUT)            | 36           |
-| Microphone GND              | AGND                | 33           |
-| Microphone OUT              | Preamplifier input  | —            |
-| TLV2462IP VCC (pin 8)       | 3V3(OUT)            | 36           |
-| TLV2462IP GND (pin 4)       | AGND                | 33           |
-| Preamplifier output (pin 1) | GP26 (ADC0)         | 31           |
+## 3. Wiring table
 
-### **4. Interface specifications**
+| Component terminal | Raspberry Pi Pico 2 W | Physical pin |
+|---|---|---:|
+| ICS-40300 VDD | 3V3 OUT | 36 |
+| ICS-40300 GND | AGND | 33 |
+| TLV2462IP pin 8 (VCC) | 3V3 OUT | 36 |
+| TLV2462IP pin 4 (GND) | AGND | 33 |
+| TLV2462IP pin 1 (OUT A) | GP26 / ADC0 | 31 |
 
-| Parameter                 | Specification                       |
-| ------------------------- | ----------------------------------- |
-| Communication protocol    | Analog                              |
-| Supply voltage            | 3.3 V                               |
-| Microphone current        | Approximately 210 µA                |
-| Preamplifier current      | Approximately 1.1 mA, both channels |
-| Microphone sensitivity    | −45 dBV/Pa                          |
-| Microphone SNR            | 63 dBA                              |
-| Acoustic overload point   | 130 dB SPL                          |
-| ADC resolution            | 12-bit                              |
-| ADC midpoint              | 1.65 V                              |
-| Default amplification     | 11× (+20.8 dB)                      |
-| Optional amplification    | 101× (+40.1 dB)                     |
-| High-pass cutoff          | 1.59 Hz nominal                     |
-| Recommended sampling rate | 96 kHz                              |
-| Additional hardware       | Resistors and capacitors            |
+| Microphone terminal | Preamplifier connection |
+|---|---|
+| Analog OUT | C1, 10 µF coupling capacitor |
+| Other terminal of C1 | TLV2462IP pin 3 (IN+A) |
 
-### **5. Preamplifier circuit construction**
+## 4. Interface specifications
 
-#### **Required components**
+| Parameter | Specification |
+|---|---|
+| Interface | Analog |
+| Supply voltage | 3.3 V |
+| Microphone frequency range | 6 Hz–20 kHz |
+| Nominal sensitivity at 1 kHz | −45 dBV/Pa (5.62 mV/Pa) |
+| TLV2462 typical gain-bandwidth product | 6.4 MHz |
+| Midpoint reference | 1.65 V |
+| Initial gain | 11× (+20.8 dB) |
+| Alternative gains | 51× (+34.2 dB), 101× (+40.1 dB) |
+| Initial nominal input coupling cutoff | 0.159 Hz |
+| ADC channel | ADC0 / GP26 |
+| Native ADC resolution | 12 bits |
+| Target sampling rates | 24 kHz or 48 kHz, mono |
+| Target recording bandwidth at 24 kHz | 6 Hz–11 kHz |
+| Target recording bandwidth at 48 kHz | 6 Hz–20 kHz |
 
-| Mouser part number   | Component                  | Quantity |
-| -------------------- | -------------------------- | -------- |
-| 595-TLV2462IP        | Dual operational amplifier | 1        |
-| 810-FG28X5R1E106KRT6 | 10 µF capacitor            | 2        |
-| 603-MFR-25FBF52-10K  | 10 kΩ resistor             | 4        |
-| 603-MFR-25FBF52-1K   | 1 kΩ resistor              | 1        |
-| 603-MFR-25FBF52-100K | 100 kΩ resistor (optional) | 1        |
-| Additional           | 100 nF bypass capacitor    | 2        |
+Manufacturer references: [TDK ICS-40300](https://www.invensense.tdk.com/en-us/products/microphone/ics-40300) and [Texas Instruments TLV2462](https://www.ti.com/product/TLV2462).
 
-#### **TLV2462IP pinout**
+## 5. Instructions for building the analog preamplifier
 
-Top view — position the orientation notch upwards.
+### 5.1. TLV2462IP pin configuration
+
+Place the DIP-8 package across the central breadboard separation with the notch upwards.
 
 ![Top view — position the orientation notch upwards.](sensors/schemes/preamp_chip.svg)
 
-#### **5.1. Generate the 1.65 V midpoint**
+| Pin | Function | Circuit allocation |
+|---:|---|---|
+| 1 | OUT A | Amplified signal |
+| 2 | IN− A | Gain feedback network |
+| 3 | IN+ A | Microphone input |
+| 4 | GND | Analog ground |
+| 5 | IN+ B | Midpoint divider |
+| 6 | IN− B | Reference buffer feedback |
+| 7 | OUT B | Buffered 1.65 V reference |
+| 8 | VCC | 3.3 V supply |
 
-Use amplifier B as a voltage follower to generate a stable reference voltage (VREF).
+### 5.2. Step 1 – Connect the power supply
 
-![Creating a stable reference voltage.](sensors/schemes/preamp_reference_voltage.svg)
+Disconnect power during assembly. Connect Pico pin 36 to the positive rail and pin 33 to analog ground. Connect TLV2462 pins 8 and 4 to these rails, respectively. Connect microphone VDD and GND to the corresponding rails. Place C3 (10 µF) close to the op amp between pins 8 and 4. Use local 100 nF bypass capacitors where already available, following the manufacturer recommendations.
 
+### 5.3. Step 2 – Build the 1.65 V midpoint reference
 
+![Midpoint divider and amplifier B voltage follower.](sensors/schemes/preamp_midpoint.svg)
 
+| Component | First connection | Second connection |
+|---|---|---|
+| R1 – 10 kΩ | 3.3 V | Midpoint junction |
+| R2 – 10 kΩ | Midpoint junction | AGND |
+| C2 – 10 µF | Midpoint junction | AGND |
+| Jumper | Midpoint junction | Pin 5 |
+| Jumper | Pin 6 | Pin 7 |
 
-| Component     | Connection       |
-| ------------- | ---------------- |
-| R1 – 10 kΩ    | 3.3 V → midpoint |
-| R2 – 10 kΩ    | Midpoint → AGND  |
-| C1 – 10 µF    | Midpoint → AGND  |
-| Pin 7 (IN+ B) | Midpoint         |
-| Pin 6 (IN− B) | Pin 5            |
-| Pin 5 (OUT B) | VREF (1.65 V)    |
+`VREF = 3.3 × R2 / (R1 + R2) = 1.65 V`
 
-#### **5.2. Build the microphone amplification stage**
+C2 stabilizes the divider voltage; it does not set the microphone's high-pass cutoff. Pin 7 supplies the buffered midpoint to the signal amplifier.
 
-Use amplifier A in a non-inverting configuration.
+### 5.4. Step 3 – Build the low-frequency input coupling circuit
 
-![Non-inverting preamplifier with AC coupling and midpoint bias.](sensors/schemes/non_inverting_preamp.svg)
+Connect C1 between the microphone analog output and pin 3. Connect Rb between pin 3 and VREF (pin 7). The capacitor removes the microphone DC bias and the resistor establishes the amplifier operating midpoint.
 
-Non-inverting preamplifier with AC coupling and midpoint bias.
+`fc = 1 / (2π × Rb × C1)`
 
+| Standard low-frequency coupling | Extended low-frequency coupling |
+|---|---|
+| ![10 kΩ input coupling.](sensors/schemes/preamp_input_10k.svg) | ![100 kΩ input coupling.](sensors/schemes/preamp_input_100k.svg) |
+| Rb = 10 kΩ | Rb = 100 kΩ |
+| C1 = 10 µF | C1 = 10 µF |
+| Cutoff = 1.59 Hz | Cutoff = 0.159 Hz |
+| Attenuation at 6 Hz = −0.295 dB | Attenuation at 6 Hz = −0.003 dB |
+| Attenuation at 10 Hz = −0.109 dB | Attenuation at 10 Hz = −0.001 dB |
+| Lower impedance; reduced susceptibility to interference | Minimal additional infrasonic attenuation |
 
+The 100 kΩ option preserves the microphone's low-frequency response with negligible additional coupling attenuation. The 10 kΩ option remains suitable for the 6 Hz target and provides lower impedance. Compare noise and interference during calibration. The microphone's own frequency response is separate from the preamplifier response.
 
+#### Capacitor configuration options
 
+| Series | Single | Parallel |
+|---|---|---|
+| ![Two capacitors in series.](sensors/schemes/preamp_cap_series.svg) | ![Single capacitor.](sensors/schemes/preamp_cap_single.svg) | ![Two capacitors in parallel.](sensors/schemes/preamp_cap_parallel.svg) |
+| 5 µF | 10 µF | 20 µF |
+| 10 kΩ: 3.18 Hz | 10 kΩ: 1.59 Hz | 10 kΩ: 0.796 Hz |
+| 100 kΩ: 0.318 Hz | 100 kΩ: 0.159 Hz | 100 kΩ: 0.0796 Hz |
 
-| Component        | Connection                  |
-| ---------------- | --------------------------- |
-| C2 – 10 µF       | Microphone OUT → pin 3      |
-| R3 – 10 kΩ       | Pin 3 → VREF                |
-| R4 – 10 kΩ (Rf)  | Pin 1 → pin 2               |
-| R5 – 1 kΩ (Rg)   | Pin 2 → VREF                |
-| Pin 1 (OUT A)    | Anti-aliasing filter → GP26 |
-| 100 nF capacitor | Pin 8 → pin 4               |
-| 100 nF capacitor | Microphone VDD → GND        |
+Parallel capacitors increase capacitance and lower the cutoff. Series capacitors decrease capacitance and raise the cutoff. These options require spare capacitors; retain C2 and C3 in all configurations. Capacitance values are nominal and depend on tolerance, voltage and temperature.
 
-#### **5.3. Configure the amplifier gain**
+**Recommendation:** Begin with 100 kΩ and one 10 µF capacitor. A 10 kΩ resistor with two parallel 10 µF capacitors is an alternative if spare capacitors are available.
 
-\\[ G=1+\frac{R_f}{R_g} \\]
+### 5.5. Step 4 – Build the signal amplification circuit
 
-Standard gainHigh gain
+Connect Rf between pins 1 and 2. Connect Rg between pin 2 and VREF (pin 7). Connect pin 1 to GP26. The gain is independent of the input coupling setting.
 
-Feedback resistor (Rf)
+`Av = 1 + Rf / Rg`
 
-# **100 kΩ**
+| Standard gain | High gain |
+|---|---|
+| ![11× gain feedback network.](sensors/schemes/preamp_gain_11x.svg) | ![101× gain feedback network.](sensors/schemes/preamp_gain_101x.svg) |
+| Rf = 10 kΩ | Rf = 100 kΩ |
+| Rg = 1 kΩ | Rg = 1 kΩ |
+| Gain = 11× | Gain = 101× |
+| +20.8 dB | +40.1 dB |
+| Approximate bandwidth = 582 kHz | Approximate bandwidth = 63.4 kHz |
+| Estimated attenuation at 20 kHz = −0.005 dB | Estimated attenuation at 20 kHz = −0.41 dB |
+| General monitoring; greater clipping headroom | Faint signals; greater ADC utilization |
 
-Gain resistor (Rg)
+Both gain settings support the target frequency range in the nominal small-signal model. Higher gain amplifies the entire spectrum, not only infrasound. The actual usable gain is established through calibration.
 
-# **1 kΩ**
+### 5.6. Gain configuration using different resistors
 
-Voltage gain
+| Rf | Rg | Gain | Amplification |
+|---:|---:|---:|---:|
+| 10 kΩ | 10 kΩ | 2× | +6.0 dB |
+| 10 kΩ | 1 kΩ | 11× | +20.8 dB |
+| 100 kΩ | 10 kΩ | 11× | +20.8 dB |
+| 100 kΩ | Two 1 kΩ in series | 51× | +34.2 dB |
+| 100 kΩ | 1 kΩ | 101× | +40.1 dB |
 
-# **101×**
+![Intermediate 51× gain feedback network.](sensors/schemes/preamp_gain_51x.svg)
 
-Amplification
+### 5.7. Static design settings comparison
 
-# **40.1 dB**
+![Normalized frequency response for alternative coupling and gain settings.](sensors/schemes/preamp_frequency_response.svg)
 
-Example: 20 mV peak input signal. High gain may cause clipping.
+The curves show the theoretical electrical response, normalized to the nominal passband gain, excluding microphone, enclosure and ADC characteristics. They replace the interactive design selector in the chat version.
 
-Use 11× amplification initially. Replace Rf with 100 kΩ only when recording faint acoustic signals without clipping.
+| Input resistor | C1 | Rf | Rg | Cutoff | Gain | Estimated amplifier loss at 20 kHz |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10 kΩ | 10 µF | 10 kΩ | 1 kΩ | 1.59 Hz | 11× | −0.005 dB |
+| 100 kΩ | 10 µF | 10 kΩ | 1 kΩ | 0.159 Hz | 11× | −0.005 dB |
+| 100 kΩ | 10 µF | 100 kΩ | 2 kΩ | 0.159 Hz | 51× | −0.109 dB |
+| 100 kΩ | 10 µF | 100 kΩ | 1 kΩ | 0.159 Hz | 101× | −0.412 dB |
+| 10 kΩ | 20 µF | 10 kΩ | 1 kΩ | 0.796 Hz | 11× | −0.005 dB |
 
-#### **5.4. Configure the high-pass cutoff**
+Only one gain setting operates at a time. Disconnect power before changing component values.
 
-\\[ f_c=\frac{1}{2\pi RC} \\]
+### 5.8. Final circuit connection table
 
-With R3 = 10 kΩ and C2 = 10 µF:
+| Component | Value | Connection 1 | Connection 2 |
+|---|---|---|---|
+| R1 | 10 kΩ | 3.3 V | Midpoint junction |
+| R2 | 10 kΩ | Midpoint junction | AGND |
+| Rb | 100 kΩ | Pin 3 | Pin 7 |
+| Rf | 10 kΩ | Pin 1 | Pin 2 |
+| Rg | 1 kΩ | Pin 2 | Pin 7 |
+| C1 | 10 µF | Microphone OUT | Pin 3 |
+| C2 | 10 µF | Midpoint junction | AGND |
+| C3 | 10 µF | Pin 8 | Pin 4 |
+| Jumper | — | Midpoint junction | Pin 5 |
+| Jumper | — | Pin 6 | Pin 7 |
+| Jumper | — | Pin 8 | 3.3 V |
+| Jumper | — | Pin 4 | AGND |
+| Jumper | — | Pin 1 | Pico GP26 |
 
-\\[ f_c=1.59\text{ Hz} \\]
+### 5.9. Complete preamplifier architecture
 
-### **High-pass frequency response**
+![Complete preamplifier circuit blocks and shared connection labels.](sensors/schemes/preamp_complete.svg)
 
-![Description of image](sensors/schemes/HP_freq_response_example.svg)
+All VREF labels refer to the same node, pin 7. The input coupling output and amplifier A non-inverting input are the same node, pin 3.
 
-Theoretical response of the input coupling circuit only.
-
-| Frequency | Attenuation |
-| --------- | ----------- |
-| 1.59 Hz   | −3.01 dB    |
-| 6 Hz      | −0.30 dB    |
-| 10 Hz     | −0.11 dB    |
-| 20 Hz     | −0.03 dB    |
-| 100 Hz    | −0.001 dB   |
-
-Measure the effective capacitance and frequency response to verify the cutoff.
-
-### **6. MicroPython connection test**
+## 6. MicroPython connection test
 
 ```
-from machine import ADC
-import time
+from machine import ADC, Pin
+from time import sleep_ms
 
-mic = ADC(26)
+mic = ADC(Pin(26))
+ADC_REF = 3.3
+ADC_MAX = 65535
+SAMPLES = 1024
+
+print("ICS-40300 analog microphone")
+print("TLV2462IP preamplifier")
+print("ADC0 - GP26")
 
 while True:
-    samples = [mic.read_u16() for _ in range(1024)]
-
-    mean = sum(samples) / len(samples)
-    midpoint = mean * 3.3 / 65535
-    amplitude = (max(samples) - min(samples))
-    voltage_pp = amplitude * 3.3 / 65535
-
-    print("Midpoint:", round(midpoint, 3), "V")
-    print("Peak-to-peak:", round(voltage_pp, 3), "V")
-
-    time.sleep_ms(200)
+    minimum = ADC_MAX
+    maximum = 0
+    total = 0
+    for _ in range(SAMPLES):
+        sample = mic.read_u16()
+        minimum = min(minimum, sample)
+        maximum = max(maximum, sample)
+        total += sample
+    dc_voltage = (total / SAMPLES) * ADC_REF / ADC_MAX
+    peak_to_peak = (maximum - minimum) * ADC_REF / ADC_MAX
+    print("DC: {:.3f} V | Vpp: {:.4f} V".format(dc_voltage, peak_to_peak))
+    sleep_ms(500)
 ```
 
-### **7. Expected output**
+For continuous audio recording, configure hardware-timed ADC acquisition using the ADC FIFO and DMA, with target recording sampling rates of 24 kHz or 48 kHz. 
+The connection test measures DC voltage and peak-to-peak voltage variation.
 
+## 7. Expected output
+
+```text
+ICS-40300 analog microphone
+TLV2462IP preamplifier
+ADC0 - GP26
+DC: 1.651 V | Vpp: 0.0082 V
+DC: 1.650 V | Vpp: 0.0095 V
+DC: 1.652 V | Vpp: 0.0831 V
+DC: 1.649 V | Vpp: 0.1264 V
 ```
-Midpoint: 1.650 V
-Peak-to-peak: 0.025 V
 
-Midpoint: 1.651 V
-Peak-to-peak: 0.215 V
-```
+| Parameter | Expected behavior |
+|---|---|
+| DC voltage | Approximately 1.65 V |
+| Quiet conditions | Small signal fluctuations |
+| Acoustic stimulation | Increased peak-to-peak voltage |
+| Strong stimulation | No clipping within selected operating range |
+| ADC voltage range | 0–3.3 V |
 
-Verify a midpoint close to 1.65 V and increasing peak-to-peak amplitude in response to sound.
+## 8. Oscilloscope calibration
 
-### **8. Calibration for elephant acoustic monitoring**
+### 8.1. Calibration equipment
 
-#### **8.1. Configure the recording parameters**
+| Equipment | Purpose |
+|---|---|
+| Digital multimeter | Supply and midpoint measurement |
+| Oscilloscope | Amplitude, waveform and clipping measurement |
+| Function generator | Electrical frequency and gain calibration |
+| 94 dB SPL acoustic calibrator, 1 kHz | Absolute sensitivity reference |
+| Calibrated low-frequency pressure source and reference sensor | Infrasonic calibration |
+| Calibrated broadband source and reference microphone | Acoustic frequency response through 20 kHz |
 
-| Parameter                 | Recommended configuration |
-| ------------------------- | ------------------------- |
-| Recording frequency range | 6 Hz–20 kHz               |
-| Priority infrasonic range | 6–20 Hz                   |
-| Sampling rate             | 96,000 Hz                 |
-| ADC resolution            | 12-bit                    |
-| WAV storage resolution    | 16-bit PCM                |
-| Audio channels            | Mono                      |
-| Initial gain              | 11×                       |
-| Analog high-pass cutoff   | 1.59 Hz                   |
-| Analog low-pass filter    | Anti-aliasing filter      |
-| Automatic gain control    | Disabled                  |
-| Noise suppression         | Disabled                  |
-| Acquisition method        | ADC FIFO + DMA            |
+### 8.2. DC voltage calibration
 
-Use continuous, hardware-timed ADC sampling. Preserve the original waveform without speech-oriented filtering.
+Power the circuit and allow the midpoint to settle.
 
-#### **8.2. Verify the frequency response**
+| Measurement point | Expected voltage |
+|---|---:|
+| Pin 8 | 3.3 V |
+| Pin 4 | 0 V |
+| Pin 5 | Approximately 1.65 V |
+| Pin 6 | Approximately 1.65 V |
+| Pin 7 | Approximately 1.65 V |
+| Pin 3 | Approximately 1.65 V |
+| Pin 1 | Approximately 1.65 V |
 
-Use a signal generator, oscilloscope and calibrated acoustic reference microphone capable of measuring infrasonic frequencies.
+Record the actual midpoint and available output swing for each gain setting.
 
-Perform electrical calibration by injecting a known AC signal at the preamplifier input with the microphone disconnected. Perform acoustic calibration separately with the complete microphone assembly.
+### 8.3. Oscilloscope connection
 
-Electrical frequency-response calibration setup.
+![Function generator and oscilloscope electrical calibration connections.](sensors/schemes/preamp_calibration.svg)
 
-Set the signal generator to 10 mV RMS and the oscilloscope to DC coupling. Measure the output amplitude at each frequency.
+Disconnect microphone OUT during electrical calibration. Inject the function generator signal before C1. Connect the instrument ground clips to AGND only, not VREF. Use DC coupling on both channels. CH1 measures input; CH2 measures output. Verify the actual generator amplitude at the circuit rather than relying on its termination-dependent display.
 
-| Test frequency | Purpose                                 |
-| -------------- | --------------------------------------- |
-| 6 Hz           | Lower microphone frequency limit        |
-| 10 Hz          | Infrasonic response                     |
-| 15 Hz          | Elephant rumble monitoring              |
-| 20 Hz          | Infrasound boundary                     |
-| 30 Hz          | Low-frequency vocalizations             |
-| 50 Hz          | Low-frequency response and interference |
-| 100 Hz         | Low-frequency harmonics                 |
-| 1 kHz          | Reference gain                          |
-| 5 kHz          | Higher-frequency response               |
-| 10 kHz         | Upper-frequency response                |
-| 20 kHz         | Upper microphone frequency limit        |
+### 8.4. Electrical gain calibration
 
-Calculate the relative frequency response using 1 kHz as the reference:
+| Parameter | Setting |
+|---|---|
+| Waveform | Sine |
+| Frequency | 1 kHz |
+| Actual input amplitude | 5 mV RMS |
+| Generator DC offset | 0 V |
+| Oscilloscope coupling | DC |
 
-\\[ A(f)=20\log\_{10} \left(\frac{V\_{\mathrm{out}}(f)} {V\_{\mathrm{out}}(1000)}\right) \\]
+| Measurement | 11× | 51× | 101× |
+|---|---:|---:|---:|
+| Input RMS | 5 mV | 5 mV | 5 mV |
+| Expected AC output RMS | 55 mV | 255 mV | 505 mV |
+| Expected output Vpp | 155.6 mV | 721.2 mV | 1428.4 mV |
 
-Target an electrical response within ±1 dB across 6 Hz–20 kHz. Record the actual acoustic response separately.
+`Measured gain = output AC RMS / input AC RMS`
 
-#### **8.3. Implement anti-aliasing filtering**
+Remove the DC midpoint mathematically when calculating AC RMS, or measure peak-to-peak voltage for the sine wave.
 
-Add a low-pass filter between the preamplifier output and GP26.
+### 8.5. Electrical frequency-response calibration
 
-| Parameter            | Design target  |
-| -------------------- | -------------- |
-| Passband             | 6 Hz–20 kHz    |
-| Passband attenuation | Maximum 1 dB   |
-| Stopband start       | 48 kHz         |
-| Stopband attenuation | At least 40 dB |
-| Sampling rate        | 96 kHz         |
+Maintain 5 mV RMS input. Capture multiple complete cycles at each frequency. The following values are nominal predictions for 100 kΩ and 10 µF coupling, using a single-pole approximation to the amplifier response.
 
-**Additional hardware required:** Implement a suitable multi-pole low-pass filter using additional resistors, capacitors and operational amplifier stages. The listed preamplifier components alone do not provide adequate anti-aliasing protection.
+| Frequency | 11× output (mV RMS) | 101× output (mV RMS) | Purpose |
+|---:|---:|---:|---|
+| 6 Hz | 55.0 | 504.8 | Lower recording boundary |
+| 10 Hz | 55.0 | 504.9 | Infrasonic response |
+| 15 Hz | 55.0 | 505.0 | Rumble range |
+| 20 Hz | 55.0 | 505.0 | Infrasonic boundary |
+| 30 Hz | 55.0 | 505.0 | Low-frequency response |
+| 50 Hz | 55.0 | 505.0 | Low-frequency response |
+| 100 Hz | 55.0 | 505.0 | Low-frequency response |
+| 1,000 Hz | 55.0 | 504.9 | Reference |
+| 5,000 Hz | 55.0 | 503.4 | Broadband response |
+| 10,000 Hz | 55.0 | 498.8 | High-frequency response |
+| 11,000 Hz | 55.0 | 497.6 | Upper target boundary for 24 kHz recording |
+| 20,000 Hz | 55.0 | 481.6 | Upper target boundary for 48 kHz recording |
 
-#### **8.4. Perform acoustic sensitivity calibration**
+**Acceptance target:** Electrical response within ±1 dB relative to 1 kHz across 6 Hz–20 kHz. This target applies to the analog preamplifier, not the microphone's intrinsic acoustic response.
 
-Use a calibrated 94 dB SPL, 1 kHz acoustic calibrator with a suitable microphone adapter.
+### 8.6. Absolute acoustic sensitivity calibration
 
-| Parameter                  | Nominal value |
-| -------------------------- | ------------- |
-| Reference sound pressure   | 1 Pa RMS      |
-| Reference SPL              | 94 dB SPL     |
-| Microphone output          | 5.62 mV RMS   |
-| Preamplifier output (11×)  | 61.9 mV RMS   |
-| Preamplifier output (101×) | 568 mV RMS    |
+Reconnect the microphone. Apply a calibrated 94 dB SPL, 1 kHz acoustic signal using a suitable coupling adapter. This corresponds approximately to 1 Pa RMS.
 
-Calculate the measured system sensitivity:
+| Parameter | 11× | 51× | 101× |
+|---|---:|---:|---:|
+| Nominal microphone output | 5.62 mV RMS | 5.62 mV RMS | 5.62 mV RMS |
+| Nominal preamplifier output | 61.9 mV RMS | 286.8 mV RMS | 568.0 mV RMS |
+| Nominal sensitivity | 61.9 mV/Pa | 286.8 mV/Pa | 568.0 mV/Pa |
 
-\\[ S\_{\mathrm{system}}= \frac{V\_{\mathrm{RMS}}}{1\text{ Pa}} \\]
+`System sensitivity (V/Pa) = measured AC output RMS / reference pressure RMS`
 
-Store the measured sensitivity with the recording metadata.
+Record actual sensitivity and ADC counts per pascal. Use the actual measured ADC voltage reference for voltage conversion.
 
-Use a calibrated infrasonic pressure source or reference microphone to verify acoustic sensitivity at 6, 10, 15 and 20 Hz. A standard 1 kHz acoustic calibrator does not establish infrasonic sensitivity.
+### 8.7. Broadband and infrasonic acoustic calibration
 
-#### **8.5. Validate the complete recording system**
+Use a calibrated pressure source and reference sensor with verified response down to 6 Hz. Calibrate with the microphone installed in its final enclosure.
 
-Verify the 1.65 V DC midpoint.
+Examples of suitable calibration equipment:
 
-Verify the 11× amplification.
+- Low-frequency pressure chamber with a calibrated reference pressure sensor.
+- Calibrated low-frequency pistonphone, which generates a known acoustic pressure without requiring a reference microphone.
+- Subwoofer combined with a calibrated reference microphone, provided both support the frequencies under investigation.
+- Standard 94 dB SPL acoustic calibrator for absolute sensitivity calibration at 1 kHz.
 
-Verify the electrical response from 6 Hz to 20 kHz.
+If calibration equipment is unavailable, you can use do-it-yourself methods, along with the manufacturer's frequency-response curve, to estimate frequency-dependent sensitivity.
 
-Verify the acoustic response from 6 Hz to 20 kHz.
+Examples of do-it-yourself calibration methods:
 
-Verify anti-aliasing filter attenuation.
+- Generate sine waves: Generate WAV files at the calibration frequencies from 6 Hz to 20 kHz. Play them through a loudspeaker or subwoofer within its supported frequency range. (N.B. Most commercial speakers cannot reliably reproduce 6 Hz !)
+- DIY sealed pressure chamber: Place the microphone and a small loudspeaker inside an airtight container to generate infrasonic pressure variations.
+- DIY syringe-based pressure source: Use a syringe connected to a sealed chamber to generate periodic pressure variations at low frequencies.
+- Low-cost function generator: Inject sinusoidal signals directly into the preamplifier to verify electrical gain and frequency response across 6 Hz–20 kHz.
 
-Verify continuous 96 kHz sampling without dropped samples.
+Begin with 11× gain, 100 kΩ input bias resistance and 10 µF input coupling capacitance. Apply a reference sound pressure of 1 Pa RMS (approximately 94 dB SPL), where achievable, and measure the AC output at each frequency.
 
-Verify recordings without clipping.
+The preamplifier should provide approximately flat gain across 6 Hz–20 kHz. However, the microphone sensitivity is frequency-dependent, with nominal attenuation of 3 dB at 6 Hz and increased sensitivity at higher frequencies. Acoustic calibration establishes the frequency response of the complete recording system.
 
-Measure background noise and 50 Hz electrical interference.
+| Frequency | Approx. microphone response (dB) | Expected sensitivity (mV/Pa) | Reference pressure (Pa RMS) | Measured output (mV RMS) | Measured sensitivity (mV/Pa) |
+|---:|---:|---:|---:|---:|---:|
+| 6 Hz | −3.0 | 43.8 | — | — | — |
+| 8 Hz | −2.0 | 49.1 | — | — | — |
+| 10 Hz | −1.3 | 53.3 | — | — | — |
+| 12 Hz | −1.0 | 55.2 | — | — | — |
+| 15 Hz | −0.7 | 57.1 | — | — | — |
+| 20 Hz | −0.5 | 58.4 | — | — | — |
+| 25 Hz | −0.4 | 59.1 | — | — | — |
+| 30 Hz | −0.3 | 59.8 | — | — | — |
+| 50 Hz | −0.2 | 60.5 | — | — | — |
+| 100 Hz | −0.1 | 61.2 | — | — | — |
+| 1,000 Hz | 0.0 | 61.9 | — | — | — |
+| 5,000 Hz | +0.5 | 65.6 | — | — | — |
+| 10,000 Hz | +2.0 | 77.9 | — | — | — |
+| 11,000 Hz | +3.0 | 87.4 | — | — | — |
+| 20,000 Hz | +15.0 | 348.0 | — | — | — |
 
-Repeat acoustic calibration with the final enclosure and windscreen installed.
+The expected sensitivities are illustrative estimates based on the typical microphone frequency response and nominal 11× gain. They are experimental reference values, not acceptance thresholds.
 
-### **9. Recommendation**
+`Measured sensitivity (mV/Pa) = AC output (mV RMS) / reference pressure (Pa RMS)`
 
-- Maintain GP26 as the dedicated analog acoustic input.
-- Use 11× amplification as the default configuration.
-- Preserve frequencies below 20 Hz during acquisition and post-processing.
-- Use ADC FIFO and DMA for continuous recording.
-- Use a windscreen suitable for infrasonic measurements.
-- Isolate the microphone from enclosure vibration and animal movement.
-- Disable Wi-Fi and LoRa transmission during sensitive acoustic recordings where possible.
-- Use an external low-noise audio ADC if the Pico 2 W ADC cannot achieve the required recording quality.
-- Allocate approximately 691.2 MB per hour for uncompressed 96 kHz, 16-bit mono recordings.
+Use an appropriate broadband acoustic source for the higher frequencies. A 1 kHz calibrator alone cannot establish infrasonic sensitivity. Perform calibration for both target recording configurations: 6 Hz–11 kHz at 24 kHz sampling and 6 Hz–20 kHz at 48 kHz sampling.
 
-**Manufacturer documentation:**
+#### Frequency-response compensation
 
-- [TDK ICS-40300 datasheet](https://invensense.tdk.com/wp-content/uploads/2019/02/DS-ICS-40300-00-v1.3.pdf)
-- [Texas Instruments TLV2462 datasheet](https://www.ti.com/lit/ds/symlink/tlv2462.pdf)
+Calculate frequency-dependent correction coefficients relative to the measured sensitivity at 1 kHz.
+
+`Correction (dB) = 20 × log10(Sensitivity at 1 kHz / Sensitivity at frequency f)`
+
+For example, a measured sensitivity of 43.8 mV/Pa at 6 Hz and 61.9 mV/Pa at 1 kHz requires approximately +3 dB of compensation at 6 Hz.
+
+Apply compensation in software when a flat acoustic response is required. Derive correction coefficients from experimental measurements rather than nominal manufacturer values. Preserve the original recordings.
+
+#### Noise and signal-to-noise ratio
+
+Record background noise with the acoustic source inactive, maintaining the same gain, sampling rate, enclosure and mounting arrangement. Examine the noise spectrum for electrical interference, mechanical vibration and other artifacts.
+
+Measure the signal-to-noise ratio at several reference sound pressure levels, particularly in the infrasonic range.
+
+`SNR (dB) = 20 × log10(Vsignal,RMS / Vnoise,RMS)`
+
+Measure signal and noise within the same frequency band, excluding the DC midpoint. Determine the minimum detectable sound pressure using a documented SNR threshold.
+
+Repeat the calibration with alternative gain settings where necessary. Select the gain that provides sufficient ADC utilization and signal-to-noise ratio without clipping. Avoid excessive frequency-response compensation in frequency bands dominated by noise.
+
+### 8.8. Gain selection and dynamic range
+
+| Gain | Nominal sensitivity at 1 kHz | Estimated maximum SPL at 1 kHz | Application |
+|---:|---:|---:|---|
+| 11× | 61.9 mV/Pa | 118.1 dB SPL | General monitoring |
+| 51× | 286.8 mV/Pa | 104.8 dB SPL | Moderate or distant vocalizations |
+| 101× | 568.0 mV/Pa | 98.8 dB SPL | Faint vocalizations |
+
+Maximum SPL estimates assume ±1.4 V peak output headroom around the midpoint and nominal microphone sensitivity. Measure actual clipping limits. Higher gain improves ADC utilization but does not improve the microphone's intrinsic signal-to-noise ratio. Select gain based on measured noise floor and maximum expected vocalization amplitude.
+
+### 8.9. Final recording configuration
+
+| Parameter | Setting |
+|---|---|
+| Sampling rate | 24 kHz or 48 kHz |
+| Target recording bandwidth at 24 kHz | 6 Hz–11 kHz |
+| Target recording bandwidth at 48 kHz | 6 Hz–20 kHz |
+| Channels | Mono |
+| Native ADC resolution | 12 bits |
+| WAV storage | 16-bit PCM |
+| Frequency weighting | None |
+| Software high-pass | Disabled |
+| Automatic gain control | Disabled |
+| Normalization | Disabled |
+| Calibration | Frequency-dependent sensitivity |
+| Estimated Storage per hour at 24 kHz | 172.8 MB (decimal, excluding header) |
+| Estimated Storage per hour at 48 kHz | 345.6 MB (decimal, excluding header) |
+
+Preserve original recordings and calibration coefficients. Record component settings, sampling rate, ADC reference, enclosure, noise floor, clipping limit, calibration date and reference instrument information.
+
+## 9. Recommendation
+
+| Component | Initial setting |
+|---|---|
+| R1, R2 | 10 kΩ each |
+| Rb | 100 kΩ |
+| Rf | 10 kΩ |
+| Rg | 1 kΩ |
+| C1, C2, C3 | 10 µF each |
+| Gain | 11× |
+| Nominal coupling cutoff | 0.159 Hz |
+| Target recording bandwidth | 6 Hz–11 kHz or 6 Hz–20 kHz |
+| Recording sampling rate | 24 kHz or 48 kHz, respectively |
+
+Use the existing TLV2462IP and a single acquisition channel. Evaluate alternative coupling and gain settings during calibration. Secure ceramic capacitors and wiring against mechanical vibration, particularly for animal-mounted recording.
+
+The listed baseline components do not implement a dedicated anti-aliasing low-pass filter. Evaluate aliasing, ADC noise and recording artifacts at both sampling rates before field deployment. Where necessary, acquire at a higher internal sampling rate and apply digital low-pass filtering before downsampling to 24 kHz or 48 kHz. Software filtering cannot recover signals already distorted by aliasing during ADC acquisition. The circuit has not been physically tested or calibrated here; the specified values are construction and calibration targets.
+
+**Recommendation:** Begin with 100 kΩ input bias, 10 µF coupling and 11× gain. Evaluate 51× and 101× using the same circuit architecture if calibration indicates that greater ADC utilization is required. Select the configuration providing sufficient infrasonic sensitivity and broadband dynamic range.
