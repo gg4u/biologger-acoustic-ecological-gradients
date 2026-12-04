@@ -1,6 +1,7 @@
 # Auxiliary sensors – ecological gradients and motion
 
-The goal of this guide is to assemble and validate auxiliary sensors for the Raspberry Pi Pico 2 W elephant acoustic biologger. Environmental measurements characterize the conditions around the logger; motion measurements support the interpretation of animal movement and acoustic artifacts. GNSS and audio clock synchronization are covered separately.
+The goal of this guide is to assemble and validate auxiliary sensors for the Raspberry Pi Pico 2 W elephant acoustic biologger. Environmental sensors measures the conditions around the logger.
+Motion sensors measures animal movement and spatial orientation, and they can also help detect who's the emitter. 
 
 ## 1. Component description
 
@@ -164,7 +165,7 @@ while True:
 
 Use [bradcar/bno08x_i2c_spi_MicroPython](https://github.com/bradcar/bno08x_i2c_spi_MicroPython), API version 1.1 family. Follow its installation instructions for `bno08x` and `i2c` modules. The driver requires INT and RST. Its author reports testing on Pico 2 W with BNO086; the BNO085 configuration below still requires verification.
 
-```python
+```
 from machine import I2C, Pin
 from bno08x import *
 from i2c import BNO08X_I2C
